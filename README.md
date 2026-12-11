@@ -48,9 +48,10 @@ In Wireshark, filter on `tcp.port == 8080` for HTTP or `tcp.port == 5432` for Po
 
 The release includes the qualified runtime under `runtime/`, its editable source under `source/`, and a portable Git history in `source.bundle`. `SOURCE.json` identifies the annotated tag and commit. The source copies correspond byte for byte to the files inside each qualified package. Edits to these copies can be developed separately from the frozen executable.
 
-To recover the tagged checkout from a freshly extracted release directory and rebuild the ZIP, run:
+From a freshly extracted release directory, these commands recover the checkout, confirm its tag and rebuild the ZIP.
 
 ```bash
-git clone --quiet --branch v0.0.0 ./source.bundle subnetzero-source
+git clone --quiet ./source.bundle subnetzero-source
+git -C subnetzero-source describe --tags --exact-match HEAD
 python3 subnetzero-source/build_release.py SubNetZero-v0.0.0.zip
 ```
