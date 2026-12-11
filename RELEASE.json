@@ -1,0 +1,47 @@
+{
+  "project": "SubNetZero",
+  "version": "0.0.0",
+  "tag": "v0.0.0",
+  "release_date": "2026-12-11",
+  "distribution": "private",
+  "launcher": {
+    "file": "runtime/SubNetZero-One-Machine.pyz",
+    "sha256": "e77916d9bf32d79a2c59578de9695664b09790b529d33f610e5ae63364b3ab50"
+  },
+  "handoff_sha256": "ef4ea62a9a5f23f0eab312da54a6e0510cfca65ea91d06ca06064da528a046a7",
+  "appliance_sha256": "ef9e6bb0658df71c52cd87050f635ab89172c041ab9815e2c8149e74e5166b39",
+  "qualification": {
+    "basis": "Operator-reported live runs on steve@operator. Raw evidence is retained on that machine.",
+    "scope": "Local blue-team lab and a fresh Ubuntu 24.04 controller on the same physical machine.",
+    "operator_handoff": {
+      "file": "subnetzero-handoff-09d19c6b9f5e-evidence.tar.gz",
+      "sha256": "658e749505afe5fb9df4969fefc4a7f6241bc23cbbed9bf36e77224637c5e919",
+      "result": "SUBNETZERO HANDOFF BATCH PASS · 3/3",
+      "offline_score": "12/12",
+      "rejected_citation": {
+        "case-01": "packet:54"
+      }
+    },
+    "clean_ubuntu": {
+      "file": "subnetzero-one-machine-685ec4e2ea2b-evidence.tar.gz",
+      "sha256": "9e3f4ead94c6660aaec9e5438ea88517b3a6f28c6634e6e6b0212bd514402a10",
+      "controller": "sz-controller-685ec4e2ea2b",
+      "result": "ONE-MACHINE CLEAN UBUNTU PASS · 3/3 (offline diagnoses 12/12)",
+      "offline_score": "12/12",
+      "vm_cases": [
+        "normal",
+        "diagnostic-reject",
+        "diagnostic"
+      ],
+      "rejected_citation": {
+        "case-01": "packet:57"
+      },
+      "rejection_controls": [
+        "changed_capture",
+        "missing_receipt",
+        "truncated_archive"
+      ],
+      "cleanup": "Three inner VMs and the temporary Ubuntu controller removed."
+    }
+  }
+}

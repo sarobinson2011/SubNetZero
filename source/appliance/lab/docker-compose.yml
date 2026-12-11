@@ -1,0 +1,186 @@
+name: steve-vn
+
+# These services never join the default bridge, publish ports or use host networking.
+# If either subnet changes, update the matching addresses in the runner and pg_hba.conf.
+x-no-routing: &no-routing
+  net.ipv4.ip_forward: "0"
+  net.ipv6.conf.all.disable_ipv6: "1"
+
+services:
+  web:
+    image: steve-vn-tools:1
+    build: ./src
+    command: ["python3", "-u", "/opt/vn/app.py"]
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    sysctls: *no-routing
+    dns: [127.0.0.1]
+    mem_limit: 96m
+    environment:
+      HTTP_BIND: 172.28.231.10
+      PGHOST: 172.28.232.20
+      PGDATABASE: vn
+      PGUSER: vn_reader
+      PGPASSWORD: vn-synthetic-reader
+      PGSSLMODE: disable
+      PGGSSENCMODE: disable
+      PGCONNECT_TIMEOUT: "3"
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "--fail", "--silent", "--max-time", "2", "http://172.28.231.10:8080/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      dmz:
+        ipv4_address: 172.28.231.10
+      internal:
+        # PostgreSQL sees the web node's B-side address, which its HBA permits.
+        ipv4_address: 172.28.232.10
+
+  db:
+    image: postgres:17-alpine
+    # Bind the lab listener to B only. Cleartext SQL is for the synthetic capture.
+    command:
+      - postgres
+      - -c
+      - listen_addresses=172.28.232.20
+      - -c
+      - hba_file=/etc/vn/pg_hba.conf
+      - -c
+      - ssl=off
+      - -c
+      - log_statement=all
+      - -c
+      - "log_line_prefix=%m [%p] %u@%d %r "
+      - -c
+      - shared_buffers=16MB
+    environment:
+      POSTGRES_DB: vn
+      POSTGRES_PASSWORD: vn-synthetic-bootstrap
+    # Disposable seed data. PostgreSQL initialises again after a stop/start.
+    tmpfs:
+      - /var/lib/postgresql/data:size=128m
+    volumes:
+      - ./db/pg_hba.conf:/etc/vn/pg_hba.conf:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
+    healthcheck:
+      # The temporary bootstrap server has an empty listen_addresses setting.
+      test: ["CMD-SHELL", "PGOPTIONS='-c log_statement=none' gosu postgres psql -XAt -U postgres -d vn -c 'SHOW listen_addresses' | grep -Fqx 172.28.232.20"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+    security_opt: ["no-new-privileges:true"]
+    sysctls: *no-routing
+    dns: [127.0.0.1]
+    mem_limit: 192m
+    networks:
+      internal:
+        ipv4_address: 172.28.232.20
+
+  observer:
+    image: steve-vn-tools:1
+    command: ["sleep", "infinity"]
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_RAW]
+    security_opt: ["no-new-privileges:true"]
+    sysctls: *no-routing
+    dns: [127.0.0.1]
+    mem_limit: 64m
+    healthcheck:
+      test: ["CMD", "curl", "--noproxy", "*", "--fail", "--silent", "--max-time", "2", "http://172.28.231.10:8080/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    networks:
+      dmz:
+        ipv4_address: 172.28.231.30
+      internal:
+        ipv4_address: 172.28.232.30
+
+  # The base canvas stays unprofiled. This one-shot cartridge adds no endpoint.
+  blue-capture:
+    profiles: [blue]
+    image: steve-vn-tools:1
+    network_mode: service:web
+    cap_drop: [ALL]
+    cap_add: [NET_RAW, SETGID]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    stop_grace_period: 7s
+    environment:
+      CAPTURE_DURATION: "${CAPTURE_DURATION:-15}"
+      CAPTURE_MAX_PACKETS: "${CAPTURE_MAX_PACKETS:-512}"
+    entrypoint: ["python3", "-u", "-c"]
+    command:
+      - |
+        import os
+        import signal
+        import subprocess
+
+        def bounded_integer(name, lower, upper):
+            try:
+                value = int(os.environ[name])
+            except ValueError:
+                raise SystemExit(f"{name} must be an integer") from None
+            if not lower <= value <= upper:
+                raise SystemExit(f"{name} must be between {lower} and {upper}")
+            return value
+
+        duration = bounded_integer("CAPTURE_DURATION", 5, 120)
+        packets = bounded_integer("CAPTURE_MAX_PACKETS", 64, 8192)
+        process = subprocess.Popen(
+            ["tcpdump", "-Z", "root", "-nn", "-i", "any", "-p",
+             "--immediate-mode", "-U", "-s", "2048", "-c", str(packets),
+             "-w", "/tmp/canvas.pcap", "ip and tcp and (port 8080 or port 5432)"],
+            stdin=subprocess.DEVNULL,
+        )
+
+        def flush_capture(signum, frame):
+            if process.poll() is None:
+                process.send_signal(signal.SIGINT)
+
+        signal.signal(signal.SIGINT, flush_capture)
+        signal.signal(signal.SIGTERM, flush_capture)
+        try:
+            status = process.wait(timeout=duration)
+        except subprocess.TimeoutExpired:
+            flush_capture(None, None)
+            try:
+                status = process.wait(timeout=4)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+                raise SystemExit("tcpdump did not exit after SIGINT") from None
+        raise SystemExit(status if status >= 0 else 128 - status)
+
+networks:
+  dmz:
+    # Subnet A. Observer HTTP traffic enters the web service here.
+    name: steve-vn-dmz
+    driver: bridge
+    internal: true
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.name: br-vn-dmz
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.28.231.0/24
+  internal:
+    # Subnet B. Add backend nodes here and explicitly grant database access as needed.
+    name: steve-vn-internal
+    driver: bridge
+    internal: true
+    enable_ipv6: false
+    driver_opts:
+      com.docker.network.bridge.name: br-vn-db
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.28.232.0/24
