@@ -79,8 +79,13 @@ def check_package(path):
 
 
 def review_bundle(files, meta, archive, expected, work):
-    with archive.open("rb") as stream:
-        actual = hashlib.file_digest(stream, "sha256").hexdigest()
+    snapshot = work / "one-machine.tar.gz"
+    digest = hashlib.sha256()
+    with archive.open("rb") as stream, snapshot.open("xb") as copy:
+        while block := stream.read(1024 * 1024):
+            digest.update(block)
+            copy.write(block)
+    actual = digest.hexdigest()
     require(actual == expected, f"Evidence SHA-256 mismatch: {archive}")
     # Only the qualified verifier code from this release is imported.
     for name, data in files.items():
@@ -93,7 +98,7 @@ def review_bundle(files, meta, archive, expected, work):
     replay = runpy.run_path(str(work / "source/one_machine/__main__.py"))["replay"]
 
     outer = work / "outer"
-    handoff.unpack(archive, outer)
+    handoff.unpack(snapshot, outer)
     handoff.verify_inventory(outer)
     receipt = json.loads((outer / "receipt.json").read_bytes())
     require(receipt["result"] == "PASS" and receipt["errors"] == [] and receipt["outer_vm_removed"] is True,
