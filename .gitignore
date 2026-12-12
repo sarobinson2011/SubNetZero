@@ -1,0 +1,37 @@
+# Local configuration and build products
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!**/.env.example
+*.local.*
+*.zip
+*.pyz
+*.bundle
+!/runtime/SubNetZero-One-Machine.pyz
+!/source/handoff/SubNetZero-Appliance-v3.zip
+!/source/one_machine/SubNetZero-Handoff.zip
+!/recovery/SubNetTwo-Diagnostics-source.bundle
+
+# Keep host inventory, operator jobs, traces and evidence out of Git.
+*.json
+!/RELEASE.json
+!/subnettwo/instance-a.json
+!/subnettwo/instance-b.json
+!/recovery/pins.json
+*.jsonl
+*.log
+*.pcap*
+*.cap
+*.tar
+*.tar.*
+*.tgz
+*.sha256
+*Return*
+*Receipt*
+*evidence*/
+output/
+jobs/
+subnettwo-diagnostics.*/
+subnetone-rc3.*/

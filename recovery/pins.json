@@ -1,0 +1,27 @@
+{
+  "zip_sha256": {
+    "SubNetZero-v0.0.0.zip": "301dae012c3c6df253473397d8f61fa0963ebf4c63aac1e9b5a6e35f03e55d8a",
+    "SubNetOne-rc3.zip": "7cac172d1c27070cb1ef06e240a376ed1418acfe71255bedba965d15227ea5bb",
+    "SubNetTwo-SameHost-v0.1.0.zip": "5f4bad57f4423e46a7ce97002c4027a20e0c7c1b21f3784fb552d5402e4838dd"
+  },
+  "source": {
+    "v0.0.0": "ed3fa8cde6f1e54a7b302d79457d428e20157467",
+    "rc3": "4b5a38292fdc1faf72e45f3d5992ac6cbed927e7",
+    "preflight": "48be1a3d0aace121f5859fccd538d19c23567475",
+    "overlap": "d29b231d5bf20f02e272fad093dfffed2a9f298c",
+    "diagnostics": "dd4c03b50fd1f50bc1090ea11664d14c1eb6ff17"
+  },
+  "diagnostics_tree": "b949499bb558ef793d55f505f29428665c5e5360",
+  "sha256": {
+    "SubNetTwo-Diagnostics-source.bundle": "228fa2ac3a2b6d024ef21eae419b36090b79f0b397b68705819a901d7087968b",
+    "SubNetTwo-Diagnostics.pyz": "2a63fdd92b9d048c5efb229d4f7151aa9cc6edf46e9f5d13aa9e4aa1dc8a2ab7",
+    "subnettwo/instance-a.json": "724bcd6bc10b5fd8e1f5d85885618aacadb619d439efaf4a5f606e1c0bea9aff",
+    "subnettwo/instance-b.json": "3a557d9140f863933985e056736346c58661442b462cae11c20e520aac3812a3",
+    "SubNetTwo-Paired-Preflight-Receipt.json": "8c6242eb9adb66742a4dd62ada0b41a5a34d44df22a09f91e15c427e39ba4a82",
+    "SubNetTwo-Diagnostics-Return.tar.gz": "a1d4d57b16f4a6a4c674e49d9e8f6b80c653985a5ae898082dc50163ae753689"
+  },
+  "parent_configuration_sha256": {
+    "A": "834c79e4fdd8817ad4fef37b2558bb4afe736bcef873a5793e5ed0fdd70f55c7",
+    "B": "2b85f4187e75f094d16a3429d1d5d0f5a9c19388b8c3721b3c955a0d810e4994"
+  }
+}
