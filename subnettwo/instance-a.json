@@ -1,0 +1,7 @@
+{
+  "lab_id": "two-a",
+  "run_id": "first-a",
+  "dmz_cidr": "172.27.231.0/24",
+  "backend_cidr": "172.27.232.0/24",
+  "evidence_path": "first-a"
+}
