@@ -1,0 +1,8 @@
+{
+  "cohort": "demo3",
+  "job_root": "/home/operator/jobs/demo3",
+  "mode": "simultaneous",
+  "n": 3,
+  "pool": "172.27.224.0/19",
+  "schema_version": 1
+}

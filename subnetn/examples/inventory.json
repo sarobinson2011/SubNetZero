@@ -1,0 +1,72 @@
+{
+  "docker": {
+    "/run/docker.sock": [
+      {
+        "id": "1111111111111111111111111111111111111111111111111111111111111111",
+        "name": "bridge",
+        "subnets": [
+          "172.17.0.0/16"
+        ]
+      }
+    ]
+  },
+  "host": {
+    "architecture": "x86_64",
+    "boot_id": "deadbeef-1000-4000-8000-000000000001",
+    "driver": "qemu",
+    "evidence_device": "8:1",
+    "kernel": "6.8-fixture",
+    "multipass": "fixture",
+    "name": "fixture",
+    "os": "ubuntu",
+    "python": "3.12.3",
+    "release": "24.04",
+    "storage_device": "8:1",
+    "storage_mount": "/",
+    "storage_path": "/var/snap/multipass/common/data/multipassd"
+  },
+  "instances": [],
+  "interfaces": [
+    {
+      "addresses": [
+        "192.168.1.2/24"
+      ],
+      "name": "eth0"
+    },
+    {
+      "addresses": [
+        "10.97.0.1/24"
+      ],
+      "name": "mpqemubr0"
+    }
+  ],
+  "networks": [
+    {
+      "name": "mpqemubr0",
+      "type": "bridge"
+    }
+  ],
+  "resources": {
+    "available_memory_bytes": 34359738368,
+    "eligible_cpu": 16,
+    "evidence_free_bytes": 207232172032,
+    "storage_free_bytes": 207232172032
+  },
+  "routes": [
+    {
+      "dev": "eth0",
+      "dst": "0.0.0.0/0",
+      "gateway": "192.168.1.1",
+      "table": "main",
+      "type": "unicast"
+    },
+    {
+      "dev": "eth0",
+      "dst": "172.27.224.128/25",
+      "gateway": "",
+      "table": "main",
+      "type": "unicast"
+    }
+  ],
+  "schema_version": 1
+}
